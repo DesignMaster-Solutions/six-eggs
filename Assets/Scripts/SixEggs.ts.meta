@@ -44,4 +44,4 @@
     -
       {}
   InputLines:
-    - '// @input string childName = "Maya" {"hint":"The child''s first name: letters A to Z, up to 10"}'
+    - "// @input string childName = \"Maya\" {\"hint\":\"The child's first name: letters A to Z, up to 10\"}"

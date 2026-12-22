@@ -25,7 +25,7 @@ A sample parent, who sees, has a blind daughter called Maya who is starting to l
 - Egg tray: on the right of the carton, six eggs, each about 4.3 cm wide (default).
 - Letter card: stands just behind the carton, 20 x 10 cm (default). Shows the letter to build and, after "Read it", what the carton says.
 - Name strip: above the card. One slot per letter; each finished letter lands there in braille with the print letter under it.
-- Buttons: "Read it" in front of the carton, 12 x 6 cm; "Start over" at the left end of the table edge (default).
+- Buttons: "Read it" in front of the carton, 12 x 6 cm; "Start over" at the left end of the table edge, "Child's name" at the right end (default).
 
 ## Hands and input
 - Put an egg in: pinch an egg in the tray, drag it, let go over a cup. It drops into the nearest cup within 3 cm, or rolls back to the tray (default).
@@ -33,6 +33,7 @@ A sample parent, who sees, has a blind daughter called Maya who is starting to l
 - The same with one pinch: pinching a cup puts an egg in or takes it out.
 - Check the letter: pinch "Read it". Nothing is judged before that, so I can't find the answer by trying cups one by one.
 - Targets are big and highlight when aimed at.
+- Change the name: pinch "Child's name", type it on the system keyboard, press Done. A name the lesson cannot write is refused with the reason, and the lesson stays where it was.
 - Voice (if any) and the button that does the same job: none.
 
 ## When things show

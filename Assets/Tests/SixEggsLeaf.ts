@@ -1,5 +1,5 @@
 // LEAF helpers. Every action is a real InteractionKit pinch or drag on an egg, a cup or a button;
-// the Lens is only read for assertions, plus reset() (= "Start over") to begin from a known state.
+// the Lens is only read for assertions, plus setName() to begin from a known state (the system keyboard does not open in Preview).
 import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import {findInteractablesByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {DEFAULT_EVENT_TIMEOUT_MS, findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -22,7 +22,7 @@ export class SixEggsLeaf extends DefaultLeafInteractor {
 
   async freshStart(): Promise<void> {
     await sleep(800)
-    this.lens.reset()
+    this.lens.setName("Maya")
     await sleep(SETTLE_MS)
   }
 
@@ -67,6 +67,16 @@ export class SixEggsLeaf extends DefaultLeafInteractor {
   async build(letter: string): Promise<void> {
     for (const d of dotsOf(letter)) await this.pinch(`Cup_${d}`)
     await this.pinch("ReadButton")
+  }
+
+  /** The print letters on the strip above the card. */
+  stripShows(): string {
+    const strip = findSceneObjectByName("NameStrip")
+    let s = ""
+    for (let i = 0; i < strip.getChildrenCount(); i++) {
+      s += (strip.getChild(i).getChild(0).getComponent("Component.Text") as Text).text
+    }
+    return s
   }
 
   /** Every string the card shows right now. */

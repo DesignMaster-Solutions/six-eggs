@@ -6,7 +6,9 @@ import {TargetingMode} from "InteractionKit.lspkg/Core/Interactor/Interactor"
 import {InteractorEvent} from "InteractionKit.lspkg/Core/Interactor/InteractorEvent"
 import {BackPlate} from "UIKit.lspkg/Scripts/BackPlate"
 import {RectangleButton} from "UIKit.lspkg/Scripts/Components/Button/RectangleButton"
-import {CUP_CM, cupAt, Lesson, nearestCup, printedLayout} from "./SixEggsLesson"
+import {CUP_CM, cupAt, Lesson, nameProblem, nearestCup, printedLayout} from "./SixEggsLesson"
+
+require("LensStudio:TextInputModule")
 
 const BOX_MESH = requireAsset("../Meshes/Box.mesh") as RenderMesh
 const UNLIT = requireAsset("../Materials/Unlit.mat") as Material
@@ -54,6 +56,7 @@ export class SixEggs extends BaseScriptComponent {
   private readButton!: SceneObject
   private againButton!: SceneObject
   private resetButton!: SceneObject
+  private nameButton!: SceneObject
   private note = ""
 
   onAwake(): void {
@@ -64,6 +67,7 @@ export class SixEggs extends BaseScriptComponent {
     this.readButton = this.button("ReadButton", "Read it", new vec3(0, TABLE_Y + 3, -34), 12, () => this.onRead())
     this.againButton = this.button("AgainButton", "Again", new vec3(0, TABLE_Y + 3, -34), 12, () => this.onAgain())
     this.resetButton = this.button("StartOverButton", "Start over", new vec3(-17, TABLE_Y + 3, -38), 13, () => this.reset())
+    this.nameButton = this.button("NameButton", "Child's name", new vec3(17, TABLE_Y + 3, -38), 13, () => this.askName())
     // UIKit finishes its own start-up on enabled objects, so hide things only after the first frame.
     let started = false
     this.createEvent("UpdateEvent").bind(() => {
@@ -79,12 +83,41 @@ export class SixEggs extends BaseScriptComponent {
 
   reset(): void {
     this.lesson = new Lesson(this.childName)
+    this.written = -1 // the strip may still show another name
     this.note = ""
     this.render()
   }
 
+  /** Starts the lesson over with this name. One it cannot teach leaves the lesson alone and says why. */
+  setName(name: string): void {
+    const problem = nameProblem(name)
+    if (problem) {
+      this.note = problem
+      this.render()
+      return
+    }
+    this.childName = name.trim()
+    this.reset()
+  }
+
+  /** The system keyboard. Closing it without Done changes nothing. */
+  private askName(): void {
+    let typed = ""
+    const o = new TextInputSystem.KeyboardOptions()
+    o.enablePreview = true
+    o.keyboardType = TextInputSystem.KeyboardType.Text
+    o.returnKeyType = TextInputSystem.ReturnKeyType.Done
+    o.onTextChanged = (text) => (typed = text)
+    o.onReturnKeyPressed = () => {
+      global.textInputSystem.dismissKeyboard()
+      this.setName(typed)
+    }
+    global.textInputSystem.requestKeyboard(o)
+  }
+
   private onRead(): void {
-    this.note = this.lesson.read().message
+    const said = this.lesson.read().message
+    this.note = this.lesson.phase === "done" ? "" : said // the ending has its own message
     this.render()
   }
 
@@ -162,7 +195,7 @@ export class SixEggs extends BaseScriptComponent {
 
     if (done) {
       this.title.text = `${NAME}: ${l.fromMemory} of ${NAME.length} letters from memory`
-      this.message.text = "This is the size your child reads, with a fingertip. You read it by eye."
+      this.message.text = this.note || "This is the size your child reads, with a fingertip. You read it by eye."
     } else {
       this.title.text = l.phase === "learn" ? `This is ${T}` : `Spell ${NAME}: now ${T}`
       const idle = l.phase === "learn" ? "Put an egg in each lit cup, then pinch Read it." : "No lights now. Build it from memory."

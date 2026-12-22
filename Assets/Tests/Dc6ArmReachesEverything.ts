@@ -52,6 +52,7 @@ export class Dc6ArmReachesEverything extends Scenario {
       }
       await reach("ReadButton", "right")
       await reach("StartOverButton", "left")
+      await reach("NameButton", "right")
       print(`dc6 pinch to centre, cm: ${report.join(" | ")}`)
     } finally {
       body.destroy()
