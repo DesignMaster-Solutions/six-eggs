@@ -4,7 +4,7 @@ Your child is learning braille and you can't read it yet. Six Eggs is a Lens for
 
 A six-egg carton has the shape of a braille cell: two across, three down. The Lens lights the cups for each letter in the name. Then the lights go off and you spell the name yourself. When you finish, the eggs shrink to the size of real braille.
 
-**Status, 22 Dec 2026:** started today for [Learn AR with SPECS](https://learn-specs.devpost.com/) Round 3. The design brief and the lesson rules are here and tested. The Lens itself (scene, carton, eggs) is not built yet.
+**Status, 22 Dec 2026:** started today for [Learn AR with SPECS](https://learn-specs.devpost.com/) Round 3. The lesson rules are tested in Node. The Lens (table, carton, eggs, card, buttons) and its six LEAF scenarios are written, but they have not been compiled or run in Lens Studio yet, so expect fixes.
 
 ## What the rules do
 
@@ -29,8 +29,13 @@ node tests/one_egg_wrong.mjs       # where the 65% comes from
 
 ## Files
 
-- `Assets/Scripts/SixEggsLesson.ts`: the braille cell and the lesson, with no Lens Studio imports
+- `SixEggs.esproj`: the Lens Studio 5.25.1 project
+- `Assets/Scripts/SixEggs.ts`: the Lens: carton, eggs, card, buttons, pinch and drag
+- `Assets/Scripts/SixEggsLesson.ts`: the braille cell, the cups and the lesson, with no Lens Studio imports
+- `Assets/Tests/`: one LEAF scenario per done criterion of the brief
 - `devpost/design-brief.md`: the brief the Lens will be built from
 - `devpost/planning-notes.md`: why it is the way it is, with sources
+
+The project shell (Snap's packages, camera, hands, wood table and two plain materials) comes from our Round 2 Lens, [Pill Week](https://github.com/DesignMaster-Solutions/pill-week). The lesson, the carton, the eggs and the tests are new.
 
 Made by Design Master Solutions LLC. MIT license.

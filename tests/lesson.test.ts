@@ -2,7 +2,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {
-  ALPHABET, dotsOf, Lesson, letterOf, maskOf, mirrorOf, nameProblem, nameToBraille, printedLayout, toBraille
+  ALPHABET, cupAt, dotsOf, Lesson, letterOf, maskOf, mirrorOf, nameProblem, nameToBraille, nearestCup, printedLayout, toBraille
 } from "../Assets/Scripts/SixEggsLesson.ts"
 
 const put = (l: Lesson, letter: string) => dotsOf(letter).forEach((d) => l.toggleEgg(d))
@@ -65,6 +65,31 @@ test("eggs go in and come out; cup 7 does not exist", () => {
   l.toggleEgg(1); assert.equal(l.eggs, 1)
   l.toggleEgg(1); assert.equal(l.eggs, 0)
   assert.throws(() => l.toggleEgg(7))
+})
+
+test("an egg let go falls into the nearest cup, or misses the carton", () => {
+  for (let cup = 1; cup <= 6; cup++) {
+    const {x, z} = cupAt(cup)
+    assert.equal(nearestCup(x + 1.5, z - 1.5), cup)
+  }
+  assert.deepEqual([cupAt(1).x < 0, cupAt(1).z < 0], [true, true]) // dot 1 is far left
+  assert.equal(nearestCup(13, 0), 0) // the tray
+  assert.equal(nearestCup(-5.5, -4.7), 0) // 3.15 cm off cup 1
+})
+
+test("dragging: cup to cup, back to the tray, and never two eggs in one cup", () => {
+  const l = new Lesson("Al")
+  l.moveEgg(5, 2)
+  assert.deepEqual(l.cupOf, [0, 0, 0, 0, 0, 2])
+  l.moveEgg(0, 2) // taken
+  assert.deepEqual(l.cupOf, [0, 0, 0, 0, 0, 2])
+  l.moveEgg(5, 1)
+  assert.equal(l.eggs, 1)
+  l.toggleEgg(3)
+  assert.deepEqual(l.cupOf, [3, 0, 0, 0, 0, 1])
+  l.moveEgg(0, 0)
+  assert.ok(l.read().ok) // a = dot 1
+  assert.equal(l.eggs, 0) // a right letter empties the carton
 })
 
 test("name spelled from memory finishes clean, repeated letters included", () => {

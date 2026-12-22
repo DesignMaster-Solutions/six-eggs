@@ -54,6 +54,24 @@ export function printedLayout(name: string): PrintedDot[] {
   )
 }
 
+// ---------------------------------------------------------------- the carton
+
+/** Centre to centre of two cups, in cm. */
+export const CUP_CM = 4.7
+
+/** Centre of a cup, from the centre of the carton: x to the right, z toward the parent. */
+export const cupAt = (cup: number): {x: number; z: number} => ({
+  x: (cup > 3 ? 0.5 : -0.5) * CUP_CM,
+  z: (((cup - 1) % 3) - 1) * CUP_CM
+})
+
+/** The cup an egg let go at (x, z) falls into, 0 when none is within 3 cm. */
+export function nearestCup(x: number, z: number): number {
+  const dist = (cup: number) => Math.hypot(x - cupAt(cup).x, z - cupAt(cup).z)
+  const best = [1, 2, 3, 4, 5, 6].reduce((a, b) => (dist(b) < dist(a) ? b : a))
+  return dist(best) <= 3 ? best : 0
+}
+
 // ---------------------------------------------------------------- the lesson
 
 // Learn each letter of the name with the cups lit, then spell the name with no lights.
@@ -82,7 +100,8 @@ export function nameProblem(name: string): string | null {
 export class Lesson {
   readonly name: string
   phase: Phase = "learn"
-  eggs = 0
+  /** The cup each of the six eggs is in, 0 for the tray. */
+  readonly cupOf: number[] = [0, 0, 0, 0, 0, 0]
   private queue: string[]
   private index = 0
   private misses = 0
@@ -120,9 +139,23 @@ export class Lesson {
     return [...new Set(this.hinted)]
   }
 
+  /** The carton as a cell: bit 0 is cup 1. */
+  get eggs(): number {
+    return this.cupOf.reduce((m, cup) => (cup ? m | (1 << (cup - 1)) : m), 0)
+  }
+
+  /** Pinch a cup: an egg from the tray goes in, or the one there goes back. */
   toggleEgg(cup: number): void {
     if (!(Number.isInteger(cup) && cup >= 1 && cup <= 6)) throw new Error(`No cup ${cup}`)
-    if (this.phase !== "done") this.eggs ^= 1 << (cup - 1)
+    const inCup = this.cupOf.indexOf(cup)
+    if (inCup >= 0) this.moveEgg(inCup, 0)
+    else this.moveEgg(this.cupOf.indexOf(0), cup)
+  }
+
+  /** Drop an egg in a cup, or in the tray (0). A cup that already has an egg refuses it. */
+  moveEgg(egg: number, cup: number): void {
+    if (this.phase === "done" || (cup && this.cupOf.includes(cup))) return
+    this.cupOf[egg] = cup
   }
 
   /** Reads the carton. Wrong eggs stay in place so the parent can fix them. */
@@ -135,7 +168,7 @@ export class Lesson {
       return {ok: false, says, message: this.missMessage(says, want)}
     }
     if (this.phase === "spell" && this.misses >= MISSES_BEFORE_HINT) this.hinted.push(want)
-    this.eggs = 0
+    this.cupOf.fill(0)
     this.misses = 0
     this.index++
     if (this.phase === "learn" && this.index === this.queue.length) this.startSpelling()
@@ -146,7 +179,7 @@ export class Lesson {
   /** Teach only the letters that needed light, then spell the whole name again. */
   again(): void {
     this.queue = this.toPractice
-    this.eggs = 0
+    this.cupOf.fill(0)
     this.misses = 0
     this.index = 0
     this.phase = "learn"

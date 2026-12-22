@@ -1,0 +1,47 @@
+- !<AssetImportMetadata/fca9e81a-2bea-4bd2-b503-650f28da8160>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> e2c11324-809c-41d2-bb43-2510ec85a5ab
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> e2c11324-809c-41d2-bb43-2510ec85a5ab
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> e5625d08-3a67-40f4-9863-fb589f2b99b5
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/e5625d08-3a67-40f4-9863-fb589f2b99b5>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: d6cbaf54-aa47-43bd-b0fe-4394ad97ffef
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    childName: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - childName: Maya
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string childName = "Maya" {"hint":"The child''s first name: letters A to Z, up to 10"}'
